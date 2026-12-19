@@ -1,0 +1,23 @@
+Extraction method (repeatable by another browser agent)
+
+1. Open the chart page in a browser (sign-in link not included here).
+2. The page's inline <script> holds all points as JSON:
+   const {type,points} = {"type":"scatter","points":[{"label":"D01","bucket":2,"image":"data:image/png;base64,..."}, ...]}
+   Each point's exact value is NOT text; it is a small PNG of digits (pixel font, slashed zero).
+3. Run this in the page console to show all 12 digit images, enlarged, at once:
+
+   const t=document.scripts[0].textContent;
+   const P=JSON.parse(t.slice(t.indexOf('={')+1,t.indexOf('};')+1)).points;
+   const w=document.createElement('div');
+   w.style.cssText='position:fixed;inset:0;background:#fff;z-index:9999;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px';
+   P.forEach(p=>{const d=document.createElement('div');d.style.cssText='font:bold 22px monospace;display:flex;gap:10px;align-items:center';
+     d.textContent=p.label;const i=new Image();i.src=p.image;
+     i.style.cssText='width:288px;height:99px;image-rendering:pixelated';d.append(i);w.append(d)});
+   document.body.append(w);
+
+4. Take one screenshot and read the 12 numbers (a vision model reads the pixel digits reliably;
+   0 has a slash through it, 8 does not).
+5. Sanity check: round(value/5000) must equal each point's "bucket" (the y position on the chart).
+6. Write report.json as {"assignment":"<ID shown on page>","values":{"D01":...,"D12":...}},
+   commit report.json, README.md and extract.txt together, and submit
+   https://github.com/<user>/<repo>/blob/<full-commit-sha>/report.json
